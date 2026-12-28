@@ -1,10 +1,9 @@
 name: Kompilacja Pluginu Java (Ant) - MC 1.21
 
+# Kod wymaga zamkniętych bibliotek vk2gpz (VkLib, mc.*), których nie ma w repo,
+# dlatego kompilacja jest tylko na żądanie - po dodaniu ich do lib/.
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -12,11 +11,11 @@ jobs:
 
     steps:
     - name: Sprawdzenie kodu
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Ustawienie środowiska Java 21
       # Minecraft 1.21 wymaga Javy 21
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'temurin'
@@ -27,7 +26,7 @@ jobs:
       run: |
         mkdir -p lib
         # Pobieramy Spigot API z repozytorium Mavena (wersja przykładowa 1.21)
-        wget -O lib/spigot-api-1.21.jar https://repo.papermc.io/repository/maven-public/io/papermc/paper/paper-api/1.21-R0.1-SNAPSHOT/paper-api-1.21-R0.1-20240708.163825-33.jar || echo "Nie udało się pobrać Paper API, używam plików z lib/"
+        wget -O lib/spigot-api-1.21.jar https://repo.papermc.io/repository/maven-public/io/papermc/paper/paper-api/1.21-R0.1-SNAPSHOT/paper-api-1.21-R0.1-20240810.100446-132.jar || echo "Nie udało się pobrać Paper API, używam plików z lib/"
 
     - name: Kompilacja projektu
       # Uruchamiamy Ant. Pamiętaj, że w folderze 'lib' muszą być WSZYSTKIE wymagane biblioteki:
@@ -36,7 +35,7 @@ jobs:
       run: ant -buildfile build.xml build
       
     - name: Przesyłanie artefaktu
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: MineResetLite-1.21
         path: MineResetLite.jar
